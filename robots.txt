@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://guias-da-varanda.github.io/sitemap.xml
