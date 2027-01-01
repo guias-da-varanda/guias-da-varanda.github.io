@@ -1,0 +1,98 @@
+/* Guias da Varanda — camada de movimento
+   Princípio: a casa respira. Movimento lento, físico, nunca decorativo.
+   Tudo desligado em prefers-reduced-motion. */
+
+/* reveal on scroll (IntersectionObserver adiciona .visivel) */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.22,.61,.21,1),transform .8s cubic-bezier(.22,.61,.21,1)}
+.reveal.visivel{opacity:1;transform:none}
+.reveal.atraso-1{transition-delay:.1s}.reveal.atraso-2{transition-delay:.2s}.reveal.atraso-3{transition-delay:.3s}
+
+/* entrada do hero: linhas sobem como persiana de varanda */
+.hero h1 .linha{display:block;overflow:hidden}
+.hero h1 .linha>span{display:block;transform:translateY(110%);animation:sobe 1s cubic-bezier(.22,.61,.21,1) forwards}
+.hero h1 .linha:nth-child(2)>span{animation-delay:.14s}
+.hero h1 .linha:nth-child(3)>span{animation-delay:.28s}
+@keyframes sobe{to{transform:none}}
+.hero .desc,.hero .acoes,.hero .prova{opacity:0;animation:aparece .9s ease forwards}
+.hero .desc{animation-delay:.45s}.hero .acoes{animation-delay:.6s}.hero .prova{animation-delay:.75s}
+@keyframes aparece{to{opacity:1}}
+
+/* produto do hero flutua devagar; parallax sutil via JS (--py) */
+.hero-figura .arco img{animation:flutua 7s ease-in-out infinite;will-change:transform}
+@keyframes flutua{0%,100%{transform:translateY(calc(var(--py,0px) - 5px))}50%{transform:translateY(calc(var(--py,0px) + 7px))}}
+.hero-figura .selo{animation:balanca 6s ease-in-out infinite}
+@keyframes balanca{0%,100%{transform:rotate(3deg)}50%{transform:rotate(0deg) translateY(-4px)}}
+
+/* logo: o arco se desenha ao carregar */
+.marca svg .arco-traco{stroke-dasharray:120;stroke-dashoffset:120;animation:desenha 1.4s .2s cubic-bezier(.4,0,.2,1) forwards}
+.marca svg .sol{opacity:0;transform-origin:center;animation:nasce .7s 1s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes desenha{to{stroke-dashoffset:0}}
+@keyframes nasce{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+
+/* imagens de produto: tilt discreto seguindo o cursor (JS define --rx/--ry) */
+.produto .foto{perspective:900px}
+.produto .foto .arco{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s ease,box-shadow .35s ease;will-change:transform}
+.produto .foto:hover .arco{box-shadow:0 26px 50px -22px rgba(23,92,62,.34)}
+.produto .foto img{transition:transform .6s cubic-bezier(.22,.61,.21,1)}
+.produto:hover .foto img{transform:scale(1.035)}
+.destaque .foto figure{transition:transform .5s cubic-bezier(.22,.61,.21,1)}
+.destaque:hover .foto figure:nth-child(1){transform:translateY(-8px)}
+.destaque:hover .foto figure:nth-child(2){transform:translateY(-14px)}
+.destaque:hover .foto figure:nth-child(3){transform:translateY(-8px)}
+
+/* botão verde: brilho que atravessa + seta que avança */
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s ease;pointer-events:none}
+.btn:hover::after{transform:translateX(120%)}
+.btn .seta{display:inline-block;transition:transform .25s ease}
+.btn:hover .seta{transform:translateX(4px)}
+.btn:active{transform:translateY(0) scale(.985)}
+
+/* número do produto ganha cor ao passar o mouse */
+.produto .numero{transition:opacity .4s ease}
+.produto:hover .numero{opacity:.85}
+
+/* faixa cinética pausa no hover, para ler */
+.faixa:hover .trilho{animation-play-state:paused}
+
+/* FAQ abre suave */
+details p{animation:aparece .45s ease}
+
+/* transição entre páginas (View Transitions, onde houver suporte) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:saindo .28s ease both}
+::view-transition-new(root){animation:entrando .38s ease both}
+@keyframes saindo{to{opacity:0;transform:translateY(-8px)}}
+@keyframes entrando{from{opacity:0;transform:translateY(10px)}}
+
+/* barra de progresso de leitura no guia */
+.progresso{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--acao),var(--terra));z-index:60}
+
+/* voltar ao topo */
+.ao-topo{position:fixed;right:20px;bottom:20px;z-index:55;width:52px;height:52px;border-radius:50%;border:0;background:var(--verde-800);color:var(--creme);font-size:1.25rem;cursor:pointer;box-shadow:var(--sombra);opacity:0;pointer-events:none;transform:translateY(14px);transition:opacity .35s,transform .35s}
+.ao-topo.mostra{opacity:1;pointer-events:auto;transform:none}
+.ao-topo:hover{background:var(--acao)}
+
+@media (prefers-reduced-motion:reduce){
+  .reveal,.hero .desc,.hero .acoes,.hero .prova{opacity:1;transform:none;transition:none;animation:none}
+  .hero h1 .linha>span{transform:none;animation:none}
+  .hero-figura .arco img,.hero-figura .selo,.faixa .trilho{animation:none}
+  .marca svg .arco-traco{stroke-dashoffset:0;animation:none}
+  .marca svg .sol{opacity:1;animation:none}
+  .produto .foto .arco,.produto .foto img,.destaque .foto figure{transition:none;transform:none}
+  .btn::after{display:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+}
+
+/* formas abstratas da identidade: arcos concêntricos + sol, desenhados em SVG.
+   Nada figurativo, nada gerado — geometria e tipografia como imagem. */
+.formas{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.formas svg{position:absolute;right:-130px;top:-90px;width:620px;max-width:72vw;opacity:.55;animation:gira-lento 90s linear infinite;transform-origin:50% 62%}
+@keyframes gira-lento{to{transform:rotate(6deg)}}
+.hero .wrap{position:relative;z-index:1}
+/* textura sutil de papel sobre o creme */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:radial-gradient(rgba(28,115,70,.06) 1px,transparent 1.4px);background-size:22px 22px}
+main,footer,.topo{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.formas svg{animation:none}}
+@media (max-width:980px){.formas svg{right:-260px;top:-140px;opacity:.4}}
